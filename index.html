@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendify - Aplikasi Absensi Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #718096;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <!-- ===== HALAMAN LOGIN ===== -->
+    <div id="loginPage" class="page active min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-100 to-green-100 dark:from-blue-900 dark:to-gray-900">
+        <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6 transform transition-all hover:scale-105 duration-300">
+            <!-- Logo Sekolah -->
+            <div class="flex flex-col items-center space-y-2">
+                <div class="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center">
+                    <i data-lucide="graduation-cap" class="w-12 h-12 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Attendify Sekolah</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Absensi Online Modern</p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="email" class="text-sm font-medium text-gray-700 dark:text-gray-300">Email / NIS / NIP</label>
+                    <input type="text" id="email" name="email" value="siswa@attendify.id" class="mt-1 w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required>
+                </div>
+                <div>
+                    <label for="password" class="text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+                    <input type="password" id="password" name="password" value="123456" class="mt-1 w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-transform transform hover:scale-105 duration-300">Login</button>
+            </form>
+
+            <div class="relative flex items-center justify-center">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-300 dark:border-gray-600"></div></div>
+                <div class="relative bg-white dark:bg-gray-800 px-2 text-sm text-gray-500 dark:text-gray-400">atau</div>
+            </div>
+
+            <!-- Tombol Sidik Jari -->
+            <button class="w-full flex items-center justify-center gap-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-bold py-3 px-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-transform transform hover:scale-105 duration-300">
+                <i data-lucide="fingerprint" class="w-5 h-5"></i>
+                Login dengan Sidik Jari
+            </button>
+
+            <!-- Link Pendaftaran & Admin -->
+            <div class="text-center text-sm">
+                <p class="text-gray-600 dark:text-gray-400">
+                    Belum punya akun? <a href="#" id="showRegisterLink" class="font-medium text-blue-600 hover:text-blue-500">Daftar di sini</a>
+                </p>
+                <p class="mt-2">
+                    <a href="#" id="loginAdminLink" class="font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">Login sebagai Admin</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== HALAMAN PENDAFTARAN ===== -->
+    <div id="registerPage" class="page min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-100 to-blue-100 dark:from-green-900 dark:to-gray-900">
+        <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6">
+            <h2 class="text-2xl font-bold text-center text-gray-900 dark:text-white">Buat Akun Baru</h2>
+            <form class="space-y-4">
+                <input type="text" placeholder="Nama Lengkap" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none" required>
+                <input type="text" placeholder="NIS / NIP" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none" required>
+                <input type="email" placeholder="Email" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none" required>
+                <select class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
+                    <option>Pilih Kelas</option>
+                    <option>Kelas 10-A</option>
+                    <option>Kelas 11-B</option>
+                    <option>Kelas 12-C</option>
+                </select>
+                <input type="password" placeholder="Password" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none" required>
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105 duration-300">Daftar</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 dark:text-gray-400">
+                Sudah punya akun? <a href="#" id="showLoginLink" class="font-medium text-green-600 hover:text-green-500">Login di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD SISWA/GURU ===== -->
+    <div id="studentDashboardPage" class="page">
+        <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <!-- Header -->
+            <header class="bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">Attendify</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i id="theme-icon" data-lucide="sun" class="w-6 h-6"></i>
+                    </button>
+                    <div class="relative">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                    </div>
+                    <img src="https://placehold.co/40x40/7c3aed/ffffff?text=S" alt="Profil" class="w-10 h-10 rounded-full">
+                    <button class="logout-btn p-2 rounded-full hover:bg-red-100 dark:hover:bg-red-800">
+                        <i data-lucide="log-out" class="w-6 h-6 text-red-500"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="p-4 md:p-6 lg:p-8">
+                <h2 class="text-3xl font-bold mb-2">Selamat Datang, Budi!</h2>
+                <p class="text-gray-500 dark:text-gray-400 mb-6">Senin, 6 Oktober 2025</p>
+
+                <!-- Absen Hari Ini -->
+                <div id="absen-card" class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-bold mb-4">Absen Hari Ini</h3>
+                    <div id="absen-options" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button data-status="Hadir" class="absen-btn flex flex-col items-center justify-center gap-2 p-4 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-800 transition-transform transform hover:scale-105">
+                            <i data-lucide="check-circle" class="w-8 h-8"></i><span class="font-semibold">Hadir</span>
+                        </button>
+                        <button data-status="Sakit" class="absen-btn flex flex-col items-center justify-center gap-2 p-4 bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                            <i data-lucide="thermometer" class="w-8 h-8"></i><span class="font-semibold">Sakit</span>
+                        </button>
+                        <button data-status="Izin" class="absen-btn flex flex-col items-center justify-center gap-2 p-4 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-transform transform hover:scale-105">
+                            <i data-lucide="file-text" class="w-8 h-8"></i><span class="font-semibold">Izin</span>
+                        </button>
+                        <button data-status="Alpha" class="absen-btn flex flex-col items-center justify-center gap-2 p-4 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-transform transform hover:scale-105">
+                            <i data-lucide="x-circle" class="w-8 h-8"></i><span class="font-semibold">Alpha</span>
+                        </button>
+                    </div>
+                    <div id="absen-result" class="hidden text-center mt-4 p-4 rounded-lg">
+                        <p class="font-semibold text-lg"></p>
+                    </div>
+                </div>
+
+                <!-- Menu Lainnya -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Rekapan Absen -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 hover:shadow-xl transition-shadow cursor-pointer">
+                        <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-full"><i data-lucide="calendar-days" class="w-8 h-8 text-indigo-500"></i></div>
+                        <div>
+                            <h4 class="text-lg font-bold">Rekapan Absen</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Lihat riwayat kehadiranmu</p>
+                        </div>
+                    </div>
+                    <!-- Jadwal Pelajaran -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 hover:shadow-xl transition-shadow cursor-pointer">
+                        <div class="p-3 bg-teal-100 dark:bg-teal-900 rounded-full"><i data-lucide="book-open" class="w-8 h-8 text-teal-500"></i></div>
+                        <div>
+                            <h4 class="text-lg font-bold">Jadwal Pelajaran</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Jadwal kelas harian & mingguan</p>
+                        </div>
+                    </div>
+                    <!-- Pemberitahuan -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 hover:shadow-xl transition-shadow cursor-pointer">
+                        <div class="p-3 bg-orange-100 dark:bg-orange-900 rounded-full"><i data-lucide="message-square" class="w-8 h-8 text-orange-500"></i></div>
+                        <div>
+                            <h4 class="text-lg font-bold">Pemberitahuan</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Pesan dari admin & walikelas</p>
+                        </div>
+                    </div>
+                    <!-- Laporan ke Wali Kelas -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 flex items-center gap-4 hover:shadow-xl transition-shadow cursor-pointer">
+                        <div class="p-3 bg-rose-100 dark:bg-rose-900 rounded-full"><i data-lucide="send" class="w-8 h-8 text-rose-500"></i></div>
+                        <div>
+                            <h4 class="text-lg font-bold">Laporan ke Wali Kelas</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Kirim catatan singkat</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD ADMIN ===== -->
+    <div id="adminDashboardPage" class="page">
+        <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+            <!-- Header Admin -->
+            <header class="bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">Panel Admin</span>
+                </div>
+                <div class="flex items-center gap-4">
+                     <button id="theme-toggle-admin" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i id="theme-icon-admin" data-lucide="sun" class="w-6 h-6"></i>
+                    </button>
+                    <img src="https://placehold.co/40x40/c026d3/ffffff?text=A" alt="Profil Admin" class="w-10 h-10 rounded-full">
+                     <button class="logout-btn p-2 rounded-full hover:bg-red-100 dark:hover:bg-red-800">
+                        <i data-lucide="log-out" class="w-6 h-6 text-red-500"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Admin -->
+            <main class="p-4 md:p-6 lg:p-8">
+                <h2 class="text-3xl font-bold mb-6">Ringkasan Absensi Hari Ini</h2>
+                
+                <!-- Statistik -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-green-500 text-white p-6 rounded-2xl shadow-lg"><p class="text-4xl font-bold">150</p><p>Hadir</p></div>
+                    <div class="bg-yellow-500 text-white p-6 rounded-2xl shadow-lg"><p class="text-4xl font-bold">5</p><p>Sakit</p></div>
+                    <div class="bg-blue-500 text-white p-6 rounded-2xl shadow-lg"><p class="text-4xl font-bold">3</p><p>Izin</p></div>
+                    <div class="bg-red-500 text-white p-6 rounded-2xl shadow-lg"><p class="text-4xl font-bold">12</p><p>Belum Absen</p></div>
+                </div>
+
+                <!-- Tabel Siswa Belum Absen -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">Siswa yang Belum Absen</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b dark:border-gray-700">
+                                <tr>
+                                    <th class="py-3 px-4 font-semibold">Nama Siswa</th>
+                                    <th class="py-3 px-4 font-semibold">Kelas</th>
+                                    <th class="py-3 px-4 font-semibold text-center">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-gray-700">
+                                    <td class="py-3 px-4">Andi Pratama</td>
+                                    <td class="py-3 px-4">12-A</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button class="bg-blue-500 text-white text-sm font-bold py-1 px-3 rounded-full hover:bg-blue-600">Kirim Pengingat</button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b dark:border-gray-700">
+                                    <td class="py-3 px-4">Citra Lestari</td>
+                                    <td class="py-3 px-4">11-C</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button class="bg-blue-500 text-white text-sm font-bold py-1 px-3 rounded-full hover:bg-blue-600">Kirim Pengingat</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4">Dewi Anggraini</td>
+                                    <td class="py-3 px-4">10-B</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button class="bg-blue-500 text-white text-sm font-bold py-1 px-3 rounded-full hover:bg-blue-600">Kirim Pengingat</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inisialisasi ikon
+        lucide.createIcons();
+
+        const pages = document.querySelectorAll('.page');
+        const showRegisterLink = document.getElementById('showRegisterLink');
+        const showLoginLink = document.getElementById('showLoginLink');
+        const loginForm = document.getElementById('loginForm');
+        const loginAdminLink = document.getElementById('loginAdminLink');
+        const logoutBtns = document.querySelectorAll('.logout-btn');
+
+        // Fungsi untuk menampilkan halaman
+        const showPage = (pageId) => {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+        };
+
+        // Navigasi antar halaman
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('registerPage');
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('loginPage');
+        });
+
+        loginAdminLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            emailInput.value = 'admin@attendify.id';
+            passwordInput.value = 'admin123';
+            // Mensimulasikan klik login setelah mengisi data admin
+            loginForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        });
+
+        // Logika Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = e.target.email.value;
+            // Simulasi login
+            if (email === 'admin@attendify.id') {
+                showPage('adminDashboardPage');
+            } else {
+                showPage('studentDashboardPage');
+            }
+        });
+
+        // Logika Logout
+        logoutBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                showPage('loginPage');
+            });
+        });
+
+        // Logika Tombol Absen
+        const absenButtons = document.querySelectorAll('.absen-btn');
+        const absenResult = document.getElementById('absen-result');
+        const absenOptions = document.getElementById('absen-options');
+
+        absenButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const status = button.dataset.status;
+                let bgColor = '';
+                let textColor = '';
+
+                switch(status) {
+                    case 'Hadir': 
+                        bgColor = 'bg-green-100 dark:bg-green-900'; 
+                        textColor = 'text-green-700 dark:text-green-300';
+                        break;
+                    case 'Sakit': 
+                        bgColor = 'bg-yellow-100 dark:bg-yellow-900'; 
+                        textColor = 'text-yellow-700 dark:text-yellow-300';
+                        break;
+                    case 'Izin': 
+                        bgColor = 'bg-blue-100 dark:bg-blue-900'; 
+                        textColor = 'text-blue-700 dark:text-blue-300';
+                        break;
+                    case 'Alpha': 
+                        bgColor = 'bg-red-100 dark:bg-red-900'; 
+                        textColor = 'text-red-700 dark:text-red-300';
+                        break;
+                }
+                
+                absenResult.className = `hidden text-center mt-4 p-4 rounded-lg ${bgColor} ${textColor}`;
+                absenResult.querySelector('p').textContent = `Anda telah berhasil absen dengan status: ${status}. Terima kasih!`;
+                absenOptions.classList.add('hidden');
+                absenResult.classList.remove('hidden');
+            });
+        });
+        
+        // Logika Ganti Tema (Dark/Light Mode)
+        const setupThemeToggle = (toggleId, iconId) => {
+            const themeToggle = document.getElementById(toggleId);
+            const themeIcon = document.getElementById(iconId);
+            const html = document.documentElement;
+
+            // Atur ikon saat halaman dimuat
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                html.classList.add('dark');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.remove('dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+
+            themeToggle.addEventListener('click', () => {
+                html.classList.toggle('dark');
+                if (html.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeIcon.setAttribute('data-lucide', 'moon');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeIcon.setAttribute('data-lucide', 'sun');
+                }
+                lucide.createIcons();
+            });
+        };
+        
+        // Inisialisasi tombol tema untuk kedua dashboard
+        setupThemeToggle('theme-toggle', 'theme-icon');
+        setupThemeToggle('theme-toggle-admin', 'theme-icon-admin');
+
+    });
+</script>
+
+</body>
+</html>
